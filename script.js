@@ -1,4 +1,4 @@
-const URL_BACKEND = 'https://backchatiagro.onrender.com/' 
+const URL_BACKEND = 'https://backchatiagro.onrender.com' 
 
 document.addEventListener('DOMContentLoaded', () => {
     let socket = null;
