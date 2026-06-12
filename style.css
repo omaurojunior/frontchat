@@ -13,15 +13,15 @@
   --accent-leather: #b45309; 
   --accent-leather-hover: #92400e;
   --bg-gradient: linear-gradient(135deg, #19381b 0%, #0d1f0e 100%);
-  --bg-glass: rgba(255, 255, 255, 0.93);
-  --bg-glass-sidebar: rgba(255, 255, 255, 0.89);
+  --bg-glass: rgba(255, 255, 255, 0.95);
+  --bg-glass-sidebar: rgba(255, 255, 255, 0.98);
   --bg-message-bot: #ffffff;
   --bg-message-user: #1b4d22;
   
   --text-dark: #1f2937;
   --text-muted: #6b7280;
   --text-light: #f9fafb;
-  --gray-bg: #f4f6f0; /* Tom sutil que lembra folhas frescas/campo */
+  --gray-bg: #f4f6f0;
   --border-color: rgba(27, 77, 34, 0.12);
   --border-light: rgba(255, 255, 255, 0.4);
   
@@ -38,50 +38,37 @@
   --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: fixed;
+}
+
 body {
   font-family: 'Inter', sans-serif;
   background-image: url('img/fundochat.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  background-attachment: fixed;
   position: relative;
-  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
   color: var(--text-dark);
-  padding: 24px;
+  padding: 20px;
   overflow: hidden;
 }
 
-/* Restauração exata do overlay escuro com desfoque de alta qualidade para evidenciar a imagem original */
+/* Overlay do fundo */
 body::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(12, 24, 13, 0.58);
-  backdrop-filter: blur(8px);
+  background: rgba(12, 24, 13, 0.6);
+  backdrop-filter: blur(6px);
   z-index: 0;
-}
-
-/* Overlay do Sidebar no Mobile */
-.sidebar-overlay {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(4px);
-  z-index: 10;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.sidebar-overlay.active {
-  display: block;
-  opacity: 1;
 }
 
 /* Wrapper principal flexível */
@@ -92,8 +79,8 @@ body::before {
   gap: 24px;
   width: 100%;
   max-width: 1200px;
-  height: 88vh;
-  max-height: 820px;
+  height: 90vh;
+  max-height: 800px;
 }
 
 /* --- Estilo dos Painéis (Glassmorfismo Premium) --- */
@@ -127,25 +114,9 @@ body::before {
   position: relative;
 }
 
+/* Botão close-sidebar escondido em todas as telas - REMOVIDO */
 .close-sidebar {
-  display: none;
-  background: transparent;
-  border: none;
-  color: var(--text-dark);
-  cursor: pointer;
-  position: absolute;
-  right: 0;
-  padding: 8px;
-  border-radius: 50%;
-  transition: var(--transition-smooth);
-  width: 40px;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-}
-
-.close-sidebar:hover {
-  background-color: rgba(0, 0, 0, 0.05);
+  display: none !important;
 }
 
 /* Painel do Chat */
@@ -281,21 +252,9 @@ body::before {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
+/* Menu toggle escondido - não usamos sanduíche */
 .menu-toggle {
-  display: none;
-  background: transparent;
-  border: none;
-  color: white;
-  cursor: pointer;
-  position: absolute;
-  left: 20px;
-  padding: 8px;
-  border-radius: 50%;
-  transition: var(--transition-smooth);
-}
-
-.menu-toggle:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  display: none !important;
 }
 
 #connection-status {
@@ -727,12 +686,13 @@ body::before {
   background: #94a3b8;
 }
 
-/* --- Responsividade Aprimorada --- */
+/* --- RESPONSIVIDADE PERFEITA PARA CELULAR - SEM SANDUÍCHE --- */
 
-/* Tablets (iPad, etc.) */
+/* Tablets (até 1024px) */
 @media (max-width: 1024px) {
   .main-wrapper {
-    height: 90vh;
+    height: 88vh;
+    gap: 18px;
   }
   .chat-container.controls-panel {
     width: 35%;
@@ -743,105 +703,274 @@ body::before {
   }
   .prompt-chips {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
 }
 
-/* Celulares (Layout Responsivo Avançado com Drawer) */
+/* Celulares (até 768px) - LAYOT VERTICAL COM BOTÕES VISÍVEIS */
 @media (max-width: 768px) {
   body {
-    padding: 0;
-    overflow: hidden;
+    padding: 12px;
+    margin: 0;
   }
 
   .main-wrapper {
-    height: 100vh;
+    flex-direction: column;
+    height: auto;
+    min-height: 95vh;
     max-height: none;
-    gap: 0;
+    gap: 12px;
   }
 
-  /* Painel lateral agora é um Drawer deslizante */
+  /* Painel de controles - agora em cima (visível) */
   .chat-container.controls-panel {
-    position: fixed;
-    top: 0;
-    left: -100%;
-    bottom: 0;
-    width: 82%;
-    max-width: 320px;
-    height: 100vh;
-    z-index: 20;
-    border-radius: 0;
-    background-color: white;
-    border: none;
-    padding: 30px 24px;
-    box-shadow: 20px 0 40px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    padding: 16px 20px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: var(--radius-lg);
+  }
+  
+  .sidebar-header {
+    width: auto;
+    margin-bottom: 0;
+    margin-right: auto;
+  }
+  
+  .logo {
+    max-width: 80px;
+  }
+  
+  .chat-container #controles {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 0;
+    width: auto;
+  }
+  
+  .chat-container #controles button {
+    width: auto;
+    padding: 10px 16px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  
+  .chat-container #controles button span {
+    display: inline;
   }
 
-  .chat-container.controls-panel.active {
-    left: 0;
-  }
-
-  .close-sidebar {
-    display: flex;
-  }
-
+  /* Painel do chat - agora embaixo */
   .chat-container.main-chat {
     width: 100%;
-    height: 100vh;
-    border-radius: 0;
-    border: none;
+    height: auto;
+    min-height: 450px;
+    flex: 1;
   }
-
-  .menu-toggle {
-    display: flex;
+  
+  .chat-header {
+    padding: 12px;
   }
-
+  
   .chat-header h1 {
-    font-size: 1.7rem;
+    font-size: 1.3rem;
   }
-
+  
+  #connection-status {
+    font-size: 0.65rem;
+    margin-top: 3px;
+  }
+  
   .chat-box {
-    padding: 20px 16px;
+    padding: 16px 12px;
+    gap: 12px;
+    max-height: 50vh;
+    min-height: 300px;
   }
-
+  
   .welcome-dashboard {
     max-width: 100%;
-    padding: 10px 0;
+    padding: 10px;
   }
-
+  
+  .welcome-logo {
+    max-width: 70px;
+  }
+  
   .welcome-header h2 {
-    font-size: 1.6rem;
+    font-size: 1.2rem;
   }
-
+  
   .welcome-header p {
-    font-size: 0.9rem;
-    margin-bottom: 24px;
+    font-size: 0.8rem;
+    margin-bottom: 16px;
   }
-
+  
+  .suggested-prompts-container h3 {
+    font-size: 0.7rem;
+  }
+  
   .prompt-chips {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .prompt-chip {
+    padding: 10px;
+    flex-direction: row;
+    align-items: center;
     gap: 10px;
   }
-
+  
+  .chip-icon {
+    font-size: 1rem;
+  }
+  
+  .prompt-chip span:last-child {
+    font-size: 0.8rem;
+  }
+  
   .message {
     max-width: 90%;
-    padding: 12px 16px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
   }
-
+  
+  .status-message,
+  .message.error-text {
+    max-width: 95%;
+    padding: 5px 12px;
+    font-size: 0.75rem;
+  }
+  
+  .typing-bubble {
+    padding: 8px 12px;
+    max-width: 85%;
+  }
+  
+  .typing-dot {
+    width: 5px;
+    height: 5px;
+  }
+  
   .chat-input-area {
-    padding: 14px 16px;
-    gap: 10px;
+    padding: 10px 12px;
+    gap: 8px;
   }
-
+  
   #message-input {
-    padding: 14px 16px;
-    font-size: 16px; /* Evita auto-zoom no iOS Safari */
+    padding: 10px 14px;
+    font-size: 16px;
   }
-
+  
   #send-button {
-    padding: 14px 18px;
-    height: 48px;
-    width: 48px;
+    padding: 10px 18px;
+  }
+  
+  #send-button span {
+    display: inline;
+    font-size: 0.8rem;
+  }
+}
+
+/* Smartphones pequenos (até 480px) */
+@media (max-width: 480px) {
+  body {
+    padding: 8px;
+  }
+  
+  .main-wrapper {
+    gap: 8px;
+  }
+  
+  .chat-container.controls-panel {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+  }
+  
+  .sidebar-header {
+    width: 100%;
     justify-content: center;
+    margin-bottom: 8px;
+  }
+  
+  .logo {
+    max-width: 65px;
+  }
+  
+  .chat-container #controles {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .chat-container #controles button {
+    padding: 8px 12px;
+    font-size: 0.7rem;
+  }
+  
+  .chat-container #controles button .btn-icon {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .chat-container.main-chat {
+    min-height: 400px;
+  }
+  
+  .chat-header h1 {
+    font-size: 1.1rem;
+  }
+  
+  .chat-box {
+    padding: 12px 10px;
+    max-height: 45vh;
+    min-height: 280px;
+  }
+  
+  .welcome-header h2 {
+    font-size: 1rem;
+  }
+  
+  .welcome-header p {
+    font-size: 0.7rem;
+  }
+  
+  .prompt-chip {
+    padding: 8px;
+  }
+  
+  .chip-icon {
+    font-size: 0.9rem;
+  }
+  
+  .prompt-chip span:last-child {
+    font-size: 0.7rem;
+  }
+  
+  .message {
+    max-width: 95%;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+  
+  .message-sender {
+    font-size: 0.6rem;
+  }
+  
+  .chat-input-area {
+    padding: 8px 10px;
+  }
+  
+  #message-input {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  
+  #send-button {
+    padding: 8px 14px;
   }
   
   #send-button span {
@@ -849,8 +978,53 @@ body::before {
   }
   
   #send-button svg {
-    margin: 0;
-    width: 20px;
-    height: 20px;
+    display: block;
   }
+  
+  .typing-bubble {
+    padding: 6px 10px;
+  }
+  
+  .typing-dot {
+    width: 4px;
+    height: 4px;
+  }
+}
+
+/* Ajustes para dispositivos com touch */
+@media (hover: none) and (pointer: coarse) {
+  .prompt-chip:active,
+  .chat-container #controles button:active {
+    transform: scale(0.97);
+    transition: transform 0.1s ease;
+  }
+  
+  .prompt-chip:hover,
+  .chat-container #controles button:hover {
+    transform: none;
+  }
+  
+  .logo:hover {
+    transform: none;
+  }
+  
+  #send-button:hover:not(:disabled) svg {
+    transform: none;
+  }
+}
+
+/* Estilo adicional para o Status de Simulação */
+.status-simulating {
+  color: #fef3c7;
+}
+
+.status-simulating::before {
+  background-color: var(--warning);
+  animation: pulse-yellow 1.8s infinite;
+}
+
+@keyframes pulse-yellow {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+  70% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
 }

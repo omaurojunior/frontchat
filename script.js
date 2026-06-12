@@ -1,9 +1,13 @@
-const URL_BACKEND = 'https://backchatiagro.onrender.com' 
+const URL_BACKEND = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:'
+    ? 'http://127.0.0.1:5000' 
+    : 'https://backchatiagro.onrender.com'; 
 
 document.addEventListener('DOMContentLoaded', () => {
     let socket = null;
     let typingBubble = null;
     let userSessionId = null;
+    let isSimulationMode = false;
+    let connectionTimeout = null;
 
     // Elementos DOM
     const chatBox = document.getElementById('chat-box');
@@ -11,30 +15,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const sendButton = document.getElementById('send-button');
     const connectionStatus = document.getElementById('connection-status');
     
-    // Controles e Sidebar
+    // Controles
     const iniciarBtn = document.getElementById('iniciarBtn');
     const encerrarBtn = document.getElementById('encerrarBtn');
     const limparBtn = document.getElementById('limparBtn');
-    const menuToggle = document.getElementById('menu-toggle');
-    const closeSidebar = document.getElementById('close-sidebar');
-    const sidebarOverlay = document.getElementById('sidebar-overlay');
-    const controlsPanel = document.getElementById('controls-panel');
-    const welcomeDashboard = document.getElementById('welcome-dashboard');
-    const promptChips = document.querySelectorAll('.prompt-chip');
+    let welcomeDashboard = document.getElementById('welcome-dashboard');
 
-    // Função para rolar o chat para o final de forma suave
+    // Função para rolar o chat para o final
     function scrollToBottom() {
-        chatBox.scrollTo({
-            top: chatBox.scrollHeight,
-            behavior: 'smooth'
-        });
+        if (chatBox) {
+            chatBox.scrollTo({
+                top: chatBox.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
     }
 
     // Gerencia a exibição do painel de boas-vindas
     function toggleWelcomeDashboard() {
+        welcomeDashboard = document.getElementById('welcome-dashboard');
         if (!welcomeDashboard) return;
         
-        // Verifica se existem mensagens de usuário ou do bot
         const messages = chatBox.querySelectorAll('.user-message, .bot-message');
         if (messages.length > 0) {
             welcomeDashboard.style.display = 'none';
@@ -43,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Exibe a bolha de digitação ("Bot está digitando...")
+    // Exibe a bolha de digitação
     function showTypingIndicator() {
         if (typingBubble) return;
 
@@ -70,7 +71,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Função para adicionar mensagens no chat
     function addMessageToChat(sender, text, type = 'normal') {
-        // Se a mensagem for normal (bot/usuário), remove o indicador de digitação
         if (type === 'normal') {
             hideTypingIndicator();
         }
@@ -97,7 +97,6 @@ document.addEventListener('DOMContentLoaded', () => {
             displaySender = 'Status';
         }
 
-        // Cabeçalho do remetente nos balões de chat normais
         if (type !== 'status' && type !== 'error') {
             const senderDiv = document.createElement('div');
             senderDiv.classList.add('message-sender');
@@ -105,7 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
             messageElement.appendChild(senderDiv);
         }
 
-        // Conteúdo da mensagem
         const contentDiv = document.createElement('div');
         contentDiv.classList.add('message-content');
         
@@ -124,52 +122,109 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Função para habilitar/desabilitar o chat
     function setChatEnabled(enabled) {
-        messageInput.disabled = !enabled;
-        sendButton.disabled = !enabled;
-    }
-
-    // Lógica da Sidebar no Mobile
-    function openSidebar() {
-        if (controlsPanel && sidebarOverlay) {
-            controlsPanel.classList.add('active');
-            sidebarOverlay.classList.add('active');
-        }
-    }
-
-    function closeSidebarMenu() {
-        if (controlsPanel && sidebarOverlay) {
-            controlsPanel.classList.remove('active');
-            sidebarOverlay.classList.remove('active');
-        }
+        if (messageInput) messageInput.disabled = !enabled;
+        if (sendButton) sendButton.disabled = !enabled;
     }
 
     // Inicialização da interface
     setChatEnabled(false);
-    connectionStatus.textContent = 'Desconectado';
-    connectionStatus.className = 'status-offline';
+    if (connectionStatus) {
+        connectionStatus.textContent = 'Desconectado';
+        connectionStatus.className = 'status-offline';
+    }
     addMessageToChat('Status', 'Clique em "Iniciar conversa" para começar.', 'status');
+
+    // Respostas simuladas
+    function obterRespostaSimulada(promptText) {
+        const text = promptText.toLowerCase().trim();
+        
+        if (text.includes('milho') || text.includes('época') || text.includes('plantar milho')) {
+            return "**Milho Safrinha:** O plantio ideal nas principais regiões ocorre entre janeiro e meados de março.\n\n**Milho Verão:** De setembro a novembro, dependendo do início do período de chuvas da sua localidade.";
+        }
+        if (text.includes('ferrugem') || text.includes('soja') || text.includes('asiática')) {
+            return "**Ferrugem Asiática (*Phakopsora pachyrhizi*):**\n\n- **Identificação:** Pústulas marrons/esverdeadas no verso da folha (urédias).\n- **Combate:** Respeitar o vazio sanitário regional, priorizar cultivares precoces/resistentes e aplicar preventivamente fungicidas triazóis, estrobilurinas ou carboxamidas.";
+        }
+        if (text.includes('pastagem') || text.includes('manejo') || text.includes('piquete') || text.includes('rotacionado')) {
+            return "**Pastagem Rotacionada:**\n\n1. **Divisão:** Piquetes dimensionados conforme o tamanho do lote.\n2. **Descanso:** De 28 a 35 dias para capins de médio porte (ex: Braquiária).\n3. **Manejo:** Altura de entrada de 30 cm e resíduo/saída de 15 cm.\n4. **Carga:** Ajustar a lotação animal conforme a capacidade de produção do pasto.";
+        }
+        if (text.includes('solo') || text.includes('análise') || text.includes('coleta') || text.includes('amostra')) {
+            return "**Análise de Solo (Passo a Passo):**\n\n1. **Áreas:** Divida a lavoura em glebas homogêneas por relevo, histórico e cor.\n2. **Profundidade:** Colete amostras nas faixas de 0-20 cm e 20-40 cm.\n3. **Zigue-Zague:** Colete cerca de 15 a 20 subamostras por gleba, misturando-as num balde limpo.\n4. **Envio:** Retire 500g dessa mistura homogênea e envie para um laboratório credenciado.";
+        }
+        if (text.includes('olá') || text.includes('bom dia') || text.includes('boa tarde') || text.includes('oi') || text.includes('tudo bem')) {
+            return "Olá! Sou a IAGRO. Como posso auxiliar tecnicamente no manejo de sua lavoura, solo ou criação hoje?";
+        }
+        
+        const respostasAgro = [
+            "**Recomendação Técnica:** Recomendo verificar a umidade relativa do ar e a temperatura do solo antes do plantio. Qual a cultura ou cultura de cobertura que você está planejando implantar?",
+            "**Manejo Integrado:** O controle de pragas deve seguir o monitoramento constante das pragas-alvo. Você já identificou qual inseto ou sintoma está ocorrendo nas folhas?",
+            "**Nutrição Vegetal:** Para correção de acidez ou deficiência nutricional, sempre utilize calagem e gessagem baseadas na análise de solo. Qual foi o teor de saturação por bases (V%) indicado na sua última análise?",
+            "**Gestão de Lote:** O estresse térmico animal afeta diretamente a conversão alimentar. Certifique-se de disponibilizar sombreamento natural ou artificial e água fresca e limpa à vontade."
+        ];
+        
+        const index = Math.abs(promptText.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)) % respostasAgro.length;
+        return respostasAgro[index];
+    }
 
     // Função para conectar ao servidor
     function iniciarConversa() {
-        if (socket && socket.connected) return;
+        if (socket && socket.connected) {
+            addMessageToChat('Status', 'Já estamos conectados ao servidor!', 'status');
+            return;
+        }
+        if (isSimulationMode) {
+            addMessageToChat('Status', 'Modo de simulação já está ativo. Você já pode enviar mensagens!', 'status');
+            return;
+        }
 
-        socket = io(URL_BACKEND);
+        if (connectionStatus) {
+            connectionStatus.textContent = 'Conectando...';
+            connectionStatus.className = 'status-offline';
+        }
+        addMessageToChat('Status', 'Tentando conectar ao servidor de chat...', 'status');
+
+        socket = io(URL_BACKEND, {
+            timeout: 5000,
+            reconnectionAttempts: 1
+        });
+
+        clearTimeout(connectionTimeout);
+        connectionTimeout = setTimeout(() => {
+            if (!socket || !socket.connected) {
+                console.log('Tempo limite de conexão esgotado. Ativando modo de simulação.');
+                isSimulationMode = true;
+                if (connectionStatus) {
+                    connectionStatus.textContent = 'Simulando';
+                    connectionStatus.className = 'status-simulating';
+                }
+                setChatEnabled(true);
+                addMessageToChat('Status', 'Servidor offline. IAGRO iniciada no Modo de Simulação Local. Você já pode enviar mensagens!', 'status');
+            }
+        }, 3500);
 
         socket.on('connect', () => {
-            console.log('Conectado ao servidor Socket.IO! SID:', socket.id);
-            connectionStatus.textContent = 'Conectado';
-            connectionStatus.className = 'status-online';
-            addMessageToChat('Status', 'Conectado ao servidor de chat.', 'status');
+            clearTimeout(connectionTimeout);
+            isSimulationMode = false;
+            console.log('Conectado ao servidor Socket.IO!');
+            if (connectionStatus) {
+                connectionStatus.textContent = 'Conectado';
+                connectionStatus.className = 'status-online';
+            }
+            addMessageToChat('Status', 'Conectado ao servidor de chat (IA Online).', 'status');
             setChatEnabled(true);
         });
 
         socket.on('disconnect', () => {
-            console.log('Desconectado do servidor Socket.IO.');
-            connectionStatus.textContent = 'Desconectado';
-            connectionStatus.className = 'status-offline';
-            addMessageToChat('Status', 'Você foi desconectado.', 'status');
-            setChatEnabled(false);
-            hideTypingIndicator();
+            clearTimeout(connectionTimeout);
+            if (!isSimulationMode) {
+                console.log('Desconectado do servidor Socket.IO.');
+                if (connectionStatus) {
+                    connectionStatus.textContent = 'Desconectado';
+                    connectionStatus.className = 'status-offline';
+                }
+                addMessageToChat('Status', 'Você foi desconectado do servidor.', 'status');
+                setChatEnabled(false);
+                hideTypingIndicator();
+            }
         });
 
         socket.on('status_conexao', (data) => {
@@ -179,110 +234,158 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         socket.on('nova_mensagem', (data) => {
-            addMessageToChat(data.remetente, data.texto);
+            if (!isSimulationMode) {
+                addMessageToChat(data.remetente, data.texto);
+            }
         });
 
         socket.on('erro', (data) => {
             hideTypingIndicator();
-            addMessageToChat('Erro', data.erro, 'error');
+            if (!isSimulationMode) {
+                addMessageToChat('Erro', data.erro, 'error');
+            }
         });
     }
 
     // Função para encerrar a conversa
     function encerrarConversa() {
+        clearTimeout(connectionTimeout);
         if (socket && socket.connected) {
             socket.disconnect();
-            setChatEnabled(false);
-            addMessageToChat('Status', 'Conversa encerrada pelo usuário.', 'status');
+            socket = null;
         }
+        isSimulationMode = false;
+        setChatEnabled(false);
+        if (connectionStatus) {
+            connectionStatus.textContent = 'Desconectado';
+            connectionStatus.className = 'status-offline';
+        }
+        addMessageToChat('Status', 'Conversa encerrada pelo usuário.', 'status');
     }
 
     // Função para limpar as mensagens da tela
     function limparTela() {
-        // Mantém apenas o welcome dashboard se ele existir, senão limpa tudo
-        const welcomeHtml = welcomeDashboard ? welcomeDashboard.outerHTML : '';
-        chatBox.innerHTML = welcomeHtml;
+        const messages = chatBox.querySelectorAll('.message, .typing-bubble');
+        messages.forEach(msg => msg.remove());
         
-        // Se limpou e o dashboard existia, precisamos re-vincular os eventos dos chips
         if (welcomeDashboard) {
-            // Re-busca o elemento no DOM
-            const newWelcome = document.getElementById('welcome-dashboard');
-            newWelcome.style.display = 'flex';
-            
-            // Re-vincula os eventos dos novos chips criados via innerHTML
-            const newChips = newWelcome.querySelectorAll('.prompt-chip');
-            newChips.forEach(chip => {
-                chip.addEventListener('click', () => handleChipClick(chip));
-            });
+            welcomeDashboard.style.display = 'flex';
         }
         
         addMessageToChat('Status', 'Tela limpa.', 'status');
+        toggleWelcomeDashboard();
     }
 
-    // Enviar mensagem para o servidor
+    // Enviar mensagem
     function sendMessageToServer() {
         const messageText = messageInput.value.trim();
         if (messageText === '') return;
 
-        if (socket && socket.connected) {
-            addMessageToChat('user', messageText);
+        addMessageToChat('user', messageText);
+        messageInput.value = '';
+        messageInput.focus();
+
+        if (socket && socket.connected && !isSimulationMode) {
             socket.emit('enviar_mensagem', { mensagem: messageText });
-            messageInput.value = '';
             showTypingIndicator();
-            messageInput.focus();
+        } else if (isSimulationMode) {
+            showTypingIndicator();
+            setTimeout(() => {
+                const respostaSimulada = obterRespostaSimulada(messageText);
+                hideTypingIndicator();
+                addMessageToChat('bot', respostaSimulada);
+            }, 800 + Math.random() * 800);
         } else {
-            addMessageToChat('Erro', 'Não conectado ao servidor.', 'error');
+            addMessageToChat('Status', 'Você não está conectado. Clique em "Iniciar conversa" para começar.', 'status');
         }
     }
 
-    // Trata clique nos chips de perguntas frequentes
+    // Trata clique nos chips
     function handleChipClick(chip) {
         const promptText = chip.getAttribute('data-prompt');
         if (!promptText) return;
 
-        if (socket && socket.connected) {
+        if ((socket && socket.connected) || isSimulationMode) {
             messageInput.value = promptText;
             sendMessageToServer();
         } else {
-            // Inicia a conversa automaticamente e preenche o input para o usuário enviar
             iniciarConversa();
-            messageInput.value = promptText;
-            messageInput.focus();
+            setTimeout(() => {
+                if ((socket && socket.connected) || isSimulationMode) {
+                    messageInput.value = promptText;
+                    sendMessageToServer();
+                } else {
+                    messageInput.value = promptText;
+                    messageInput.focus();
+                    addMessageToChat('Status', 'Aguardando conexão... Clique em "Iniciar conversa" se não conectar automaticamente.', 'status');
+                }
+            }, 1000);
         }
     }
 
-    // Eventos dos botões de controle
-    iniciarBtn.addEventListener('click', () => {
-        iniciarConversa();
-        closeSidebarMenu();
-    });
+    // Eventos dos botões
+    if (iniciarBtn) {
+        iniciarBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            iniciarConversa();
+        });
+    }
     
-    encerrarBtn.addEventListener('click', () => {
-        encerrarConversa();
-        closeSidebarMenu();
-    });
+    if (encerrarBtn) {
+        encerrarBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            encerrarConversa();
+        });
+    }
     
-    limparBtn.addEventListener('click', () => {
-        limparTela();
-        closeSidebarMenu();
-    });
+    if (limparBtn) {
+        limparBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            limparTela();
+        });
+    }
     
-    sendButton.addEventListener('click', sendMessageToServer);
+    if (sendButton) {
+        sendButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            sendMessageToServer();
+        });
+    }
 
     // Eventos de teclado
-    messageInput.addEventListener('keypress', (event) => {
-        if (event.key === 'Enter') {
-            sendMessageToServer();
-        }
-    });
+    if (messageInput) {
+        messageInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                sendMessageToServer();
+            }
+        });
 
-    // Eventos dos chips sugeridos
+        messageInput.addEventListener('focus', () => {
+            if (window.innerWidth <= 768) {
+                setTimeout(scrollToBottom, 300);
+            }
+        });
+    }
+
+    // Eventos dos chips
+    const promptChips = document.querySelectorAll('.prompt-chip');
     promptChips.forEach(chip => {
         chip.addEventListener('click', () => handleChipClick(chip));
     });
 
-    // Eventos da Sidebar Mobile
-    if (menuToggle) menuToggle.addEventListener('click', openSidebar);
-    if (closeSidebar) closeSidebar.addEventListener('click', closeSidebarMenu);
-    if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebarMenu);
+    // Observer para novos chips
+    const observer = new MutationObserver(() => {
+        const newChips = document.querySelectorAll('.prompt-chip');
+        newChips.forEach(chip => {
+            if (!chip.hasAttribute('data-listener')) {
+                chip.setAttribute('data-listener', 'true');
+                chip.addEventListener('click', () => handleChipClick(chip));
+            }
+        });
+    });
+    
+    observer.observe(document.body, { childList: true, subtree: true });
+    
+    console.log('IAGRO inicializado com sucesso!');
 });
