@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IAGRO - Inteligência Computacional Agropecuária</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Overlay de desfoque de fundo no mobile -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-wrapper">
+        <!-- Painel de Controles Lateral -->
+        <div class="chat-container controls-panel" id="controls-panel">
+            <div class="sidebar-header">
+                <figure>
+                    <img src="img/Design sem nome (8).png" alt="Logo do IAGRO" class="logo">
+                </figure>
+                <button id="close-sidebar" class="close-sidebar" aria-label="Fechar menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <div id="controles">
+                <button id="iniciarBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <span>Iniciar conversa</span>
+                </button>
+                <button id="limparBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    <span>Limpar tela</span>
+                </button>
+                <button id="encerrarBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+                    <span>Encerrar conversa</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Painel do Chat -->
+        <div class="chat-container main-chat">
+            <header class="chat-header">
+                <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menu de controles">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <h1>IAGRO</h1>
+                <div id="connection-status" class="status-offline">Conectando...</div>
+            </header>
+            
+            <div id="chat-box" class="chat-box">
+                <!-- Welcome Dashboard / Empty State -->
+                <div id="welcome-dashboard" class="welcome-dashboard">
+                    <div class="welcome-header">
+                        <figure class="welcome-logo-container">
+                            <img src="img/Design sem nome (8).png" alt="Logo do IAGRO" class="welcome-logo">
+                        </figure>
+                        <h2>Bem-vindo ao IAGRO</h2>
+                        <p>Seu assistente virtual de inteligência computacional para o agronegócio desenvolvido pelo Mauro Junior. Como posso ajudar com sua lavoura ou criação hoje?</p>
+                    </div>
+                    <div class="suggested-prompts-container">
+                        <h3>Perguntas frequentes para iniciar:</h3>
+                        <div class="prompt-chips">
+                            <button class="prompt-chip" data-prompt="Qual a época recomendada para plantar milho?">
+                                <span class="chip-icon">🌽</span>
+                                <span>Época de plantar milho</span>
+                            </button>
+                            <button class="prompt-chip" data-prompt="Como identificar e combater a ferrugem asiática na soja?">
+                                <span class="chip-icon">🌱</span>
+                                <span>Ferrugem asiática na soja</span>
+                            </button>
+                            <button class="prompt-chip" data-prompt="Como fazer um manejo eficiente de pastagem rotacionada?">
+                                <span class="chip-icon">🐄</span>
+                                <span>Manejo de pastagem</span>
+                            </button>
+                            <button class="prompt-chip" data-prompt="Quais os passos para coletar amostras e fazer a análise de solo?">
+                                <span class="chip-icon">🚜</span>
+                                <span>Passos da análise de solo</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <footer class="chat-input-area">
+                <input type="text" id="message-input" placeholder="Digite sua mensagem sobre a lavoura ou manejo...">
+                <button id="send-button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    <span>Enviar</span>
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
